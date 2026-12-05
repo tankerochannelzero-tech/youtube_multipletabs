@@ -171,6 +171,51 @@
       text-align: right;
     }
 
+    
+    /* ===== List Password Lock Screen & Badges ===== */
+    .lock-screen-card {
+      grid-column: 1 / -1;
+      max-width: 440px;
+      width: 100%;
+      margin: 36px auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .lock-screen-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+
+    .lock-unlock-form {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 4px;
+    }
+
+    .list-lock-badge {
+      font-size: 0.75rem;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
     /* ===== Header Sync Status Badge ===== */
     .sync-status-btn {
       display: inline-flex;
@@ -1509,14 +1554,17 @@
         <div class="header-divider"></div>
         <div class="active-list-pill" id="active-list-badge"></div>
 
-        <form class="inline-add-form" id="add-video-form">
-          <input type="text" name="url" id="input-video-url" required />
-          <input type="text" name="comment" id="input-video-comment" />
-          <button type="submit" class="btn-primary" id="btn-submit-video"></button>
-        </form>
+        <div id="header-unlocked-actions" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1; min-width:0;">
+          <form class="inline-add-form" id="add-video-form">
+            <input type="text" name="url" id="input-video-url" required />
+            <input type="text" name="comment" id="input-video-comment" />
+            <button type="submit" class="btn-primary" id="btn-submit-video"></button>
+          </form>
 
-        <button type="button" class="btn-secondary" id="btn-open-deleted-videos"></button>
-        <button type="button" class="btn-secondary" id="btn-edit-list-meta"></button>
+          <button type="button" class="btn-secondary" id="btn-open-deleted-videos"></button>
+          <button type="button" class="btn-secondary" id="btn-lock-list-now" style="display:none;"></button>
+          <button type="button" class="btn-secondary" id="btn-edit-list-meta"></button>
+        </div>
       </div>
     </div>
 
@@ -1690,6 +1738,22 @@
           </div>
         </div>
 
+        <div class="section-box" id="list-lock-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <label style="font-size:0.81rem; font-weight:700;" id="label-list-lock-title"></label>
+            <span id="list-lock-status-badge" style="font-size:0.74rem; font-weight:700; color:var(--text-secondary);"></span>
+          </div>
+          <p style="font-size:0.75rem; color:var(--text-secondary);" id="label-list-lock-desc"></p>
+          <div class="input-with-btn">
+            <input type="password" id="list-lock-password-input" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" />
+            <button type="button" class="btn-secondary btn-sm" id="btn-toggle-list-pw-vis"></button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
+            <button type="button" class="btn-primary btn-sm" id="btn-set-list-lock"></button>
+            <button type="button" class="btn-danger btn-sm" id="btn-remove-list-lock" style="display:none;"></button>
+          </div>
+        </div>
+
         <div class="danger-zone-box" id="list-delete-zone" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
@@ -1830,7 +1894,7 @@
               <div class="sync-field-item">
                 <label class="sync-field-label" for="gist-token-input" id="label-gist-token"></label>
                 <div class="input-with-btn">
-                  <input type="password" id="gist-token-input" autocomplete="off" spellcheck="false" />
+                  <input type="password" id="gist-token-input" name="github_gist_pat_field" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" spellcheck="false" readonly onfocus="this.removeAttribute('readonly');" />
                   <button type="button" class="btn-secondary btn-sm" id="btn-toggle-token-vis"></button>
                 </div>
               </div>
@@ -1838,7 +1902,7 @@
               <div class="sync-field-item">
                 <label class="sync-field-label" for="gist-id-input" id="label-gist-id"></label>
                 <div class="input-with-btn">
-                  <input type="text" id="gist-id-input" autocomplete="off" spellcheck="false" />
+                  <input type="text" id="gist-id-input" name="github_gist_id_field" autocomplete="off" data-lpignore="true" spellcheck="false" />
                   <button type="button" class="btn-secondary btn-sm" id="btn-copy-gist-id"></button>
                 </div>
               </div>
@@ -1846,7 +1910,8 @@
 
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button type="button" class="btn-primary btn-sm" id="btn-gist-create"></button>
-              <button type="button" class="btn-primary btn-sm" id="btn-gist-sync-now"></button>
+              <button type="button" class="btn-primary btn-sm" id="btn-gist-connect-pull"></button>
+              <button type="button" class="btn-secondary btn-sm" id="btn-gist-sync-now"></button>
               <button type="button" class="btn-secondary btn-sm" id="btn-gist-push"></button>
               <button type="button" class="btn-secondary btn-sm" id="btn-gist-pull"></button>
               <button type="button" class="btn-danger btn-sm" id="btn-gist-disconnect"></button>
@@ -1855,6 +1920,11 @@
             <div class="sync-meta-bar">
               <span id="gist-status-detail"></span>
               <span id="gist-last-synced"></span>
+            </div>
+
+            <div id="pre-sync-snapshot-bar" class="sync-meta-bar" style="display:none; border-color:var(--accent);">
+              <span id="pre-sync-snapshot-info" style="font-weight:600; color:var(--text-primary);"></span>
+              <button type="button" class="btn-secondary btn-sm" id="btn-restore-pre-sync"></button>
             </div>
 
             <div class="sync-guide-box" id="gist-setup-guide"></div>
@@ -2045,10 +2115,39 @@
         hideBtn: "隠す",
         copyBtn: "コピー",
         gistCreateBtn: "新規Gistを作成して同期開始",
+        gistConnectPullBtn: "既存Gistに接続して受信",
         gistSyncNowBtn: "今すぐ同期（自動判定）",
         gistPushBtn: "クラウドへ上書き送信",
         gistPullBtn: "クラウドから上書き受信",
         gistDisconnectBtn: "接続を解除",
+        snapshotBackupLabel: "自動退避バックアップあり ({time} / {lists}リスト・{videos}動画)",
+        restoreSnapshotBtn: "直前の同期前に復元",
+        confirmRestoreSnapshot: "退避されている同期前のローカルデータ（{lists}リスト・{videos}動画）に復元しますか？",
+        toastSnapshotRestored: "同期前のローカルデータに復元しました",
+        toastSafeSkippedEmptyPush: "ローカルが空のため誤上書きを防止し、クラウドから受信しました",
+        confirmSyncPreviewHeader: "【同期内容の確認】\n・現在このブラウザ（ローカル）: {localLists}リスト / {localVideos}動画（更新: {localTime}）\n・GitHub Gist（クラウド）: {remoteLists}リスト / {remoteVideos}動画（更新: {remoteTime}）",
+        confirmSyncWarningShrink: "\n\n⚠️ 警告: この操作を実行すると、上書き先のリスト数または動画数が減少します！",
+        confirmSyncProceedPush: "\n\nローカルの内容でクラウド（Gist）を上書き送信してよろしいですか？",
+        confirmSyncProceedPull: "\n\nクラウド（Gist）の内容でこのブラウザ（ローカル）を上書き受信してよろしいですか？",
+        lockListNowBtn: "🔒 再ロック",
+        listLockTitle: "リストの鍵（パスワード保護）",
+        listLockDesc: "任意のパスワードを設定すると、このリストを開く際にパスワード入力が必要になります（暗号化ハッシュのみ保存され、Gist同期にも対応します）。",
+        listLockStatusLocked: "🔒 保護中",
+        listLockStatusUnlocked: "未設定（鍵なし）",
+        listLockPasswordPlaceholder: "新しいパスワードを入力",
+        setListLockBtn: "鍵を設定 / 変更",
+        removeListLockBtn: "鍵を解除",
+        lockScreenTitle: "このリストはパスワードでロックされています",
+        lockScreenDesc: "「{name}」の内容を表示・編集するにはパスワードを入力してください。",
+        lockScreenPlaceholder: "パスワードを入力",
+        unlockBtn: "ロック解除",
+        toastListLocked: "リストをロックしました",
+        toastListUnlocked: "ロックを解除しました",
+        toastListLockSet: "リストにパスワードロックを設定しました",
+        toastListLockRemoved: "リストのパスワードロックを解除しました",
+        errWrongPassword: "パスワードが正しくありません",
+        errEmptyPassword: "パスワードを入力してください",
+        errUnlockBeforeAction: "先にリストのロックを解除してください",
         gistStatusUnconfigured: "状態: 未設定（トークンを入力してください）",
         gistStatusReady: "状態: 接続済み (Gist ID: {id})",
         gistStatusSyncing: "状態: GitHub Gist と通信中...",
@@ -2245,10 +2344,39 @@
         hideBtn: "Hide",
         copyBtn: "Copy",
         gistCreateBtn: "Create New Gist & Start Sync",
+        gistConnectPullBtn: "Connect Existing Gist & Pull",
         gistSyncNowBtn: "Sync Now (Auto)",
         gistPushBtn: "Push to Cloud (Overwrite)",
         gistPullBtn: "Pull from Cloud (Overwrite)",
         gistDisconnectBtn: "Disconnect",
+        snapshotBackupLabel: "Pre-sync backup available ({time} / {lists} lists, {videos} videos)",
+        restoreSnapshotBtn: "Undo Last Sync",
+        confirmRestoreSnapshot: "Restore local data from pre-sync snapshot ({lists} lists, {videos} videos)?",
+        toastSnapshotRestored: "Restored pre-sync local data",
+        toastSafeSkippedEmptyPush: "Prevented overwriting cloud with empty local state; pulled from Gist instead",
+        confirmSyncPreviewHeader: "[Sync Confirmation]\n• Local (This Browser): {localLists} lists / {localVideos} videos (Updated: {localTime})\n• Cloud (GitHub Gist): {remoteLists} lists / {remoteVideos} videos (Updated: {remoteTime})",
+        confirmSyncWarningShrink: "\n\n⚠️ WARNING: This operation will reduce the number of lists or videos at the destination!",
+        confirmSyncProceedPush: "\n\nOverwrite Cloud (Gist) with your Local data?",
+        confirmSyncProceedPull: "\n\nOverwrite Local browser data with Cloud (Gist) data?",
+        lockListNowBtn: "🔒 Lock Now",
+        listLockTitle: "List Password Lock",
+        listLockDesc: "Set a password to require unlocking before viewing or editing this list (stored as a SHA-256 hash and synced via Gist).",
+        listLockStatusLocked: "🔒 Protected",
+        listLockStatusUnlocked: "Unlocked (No Password)",
+        listLockPasswordPlaceholder: "Enter new password",
+        setListLockBtn: "Set / Update Lock",
+        removeListLockBtn: "Remove Lock",
+        lockScreenTitle: "This list is password-protected",
+        lockScreenDesc: "Enter the password to view and edit "{name}".",
+        lockScreenPlaceholder: "Enter password",
+        unlockBtn: "Unlock",
+        toastListLocked: "List locked",
+        toastListUnlocked: "List unlocked",
+        toastListLockSet: "Password lock saved for this list",
+        toastListLockRemoved: "Password lock removed",
+        errWrongPassword: "Incorrect password",
+        errEmptyPassword: "Please enter a password",
+        errUnlockBeforeAction: "Please unlock this list first",
         gistStatusUnconfigured: "Status: Not configured (enter your GitHub token)",
         gistStatusReady: "Status: Connected (Gist ID: {id})",
         gistStatusSyncing: "Status: Communicating with GitHub Gist...",
@@ -2458,6 +2586,7 @@
 
         state.lists.forEach(l => {
           if (!l.id) l.id = Utils.generateId("list");
+          if (typeof l.passwordHash !== "string") l.passwordHash = "";
           if (!Array.isArray(l.videos)) l.videos = [];
           if (!Array.isArray(l.deletedVideos)) l.deletedVideos = [];
           l.videos.forEach(v => {
@@ -2469,6 +2598,7 @@
         });
         state.trash.forEach(l => {
           if (!l.id) l.id = Utils.generateId("trash");
+          if (typeof l.passwordHash !== "string") l.passwordHash = "";
           if (!Array.isArray(l.videos)) l.videos = [];
         });
 
@@ -2515,12 +2645,27 @@
     class GitHubGistSyncManager {
       constructor(configKey = "tab_ref_grid_gist_config_v1") {
         this.configKey = configKey;
+        this.snapshotKey = "tab_ref_grid_pre_sync_snapshots_v1";
         this.gistFilename = "video-grid-sync.json";
         this.config = this.loadConfig();
-        this.status = this.isConfigured() ? "idle" : "unconfigured"; // unconfigured | idle | syncing | synced | error
+        this.status = this.isConfigured() ? "idle" : "unconfigured";
         this.lastError = "";
         this.pushDebounceTimer = null;
         this.isBusy = false;
+      }
+
+      sanitizeToken(raw) {
+        return String(raw || "")
+          .trim()
+          .replace(/^Bearer\s+/i, "")
+          .replace(/[\r\n\s]+/g, "");
+      }
+
+      sanitizeGistId(raw) {
+        const cleaned = String(raw || "").trim();
+        const urlMatch = cleaned.match(/gist\.github\.com\/(?:[^/]+\/)?([a-f0-9]+)/i);
+        if (urlMatch && urlMatch[1]) return urlMatch[1];
+        return cleaned.replace(/[\r\n\s]+/g, "");
       }
 
       loadConfig() {
@@ -2531,8 +2676,8 @@
           }
           const parsed = JSON.parse(raw);
           return {
-            token: typeof parsed.token === "string" ? parsed.token.trim() : "",
-            gistId: typeof parsed.gistId === "string" ? parsed.gistId.trim() : "",
+            token: this.sanitizeToken(parsed.token),
+            gistId: this.sanitizeGistId(parsed.gistId),
             autoSync: parsed.autoSync !== undefined ? Boolean(parsed.autoSync) : true,
             lastSyncedAt: typeof parsed.lastSyncedAt === "number" ? parsed.lastSyncedAt : 0
           };
@@ -2546,8 +2691,8 @@
           ...this.config,
           ...partial
         };
-        if (typeof this.config.token === "string") this.config.token = this.config.token.trim();
-        if (typeof this.config.gistId === "string") this.config.gistId = this.config.gistId.trim();
+        this.config.token = this.sanitizeToken(this.config.token);
+        this.config.gistId = this.sanitizeGistId(this.config.gistId);
         localStorage.setItem(this.configKey, JSON.stringify(this.config));
         this.updateStatusUI();
       }
@@ -2566,6 +2711,86 @@
 
       isConfigured() {
         return Boolean(this.config.token && this.config.gistId);
+      }
+
+      summarizeState(st) {
+        const lists = Array.isArray(st?.lists) ? st.lists : [];
+        const videosCount = lists.reduce((acc, l) => acc + (Array.isArray(l.videos) ? l.videos.length : 0), 0);
+        return {
+          listsCount: lists.length,
+          videosCount,
+          updatedAt: st?.updatedAt || 0,
+          updatedStr: Utils.formatDate(st?.updatedAt || 0, appState?.settings?.language || "ja")
+        };
+      }
+
+      loadSnapshots() {
+        try {
+          const raw = localStorage.getItem(this.snapshotKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      savePreSyncSnapshot(stateObj, reason = "sync") {
+        try {
+          const summary = this.summarizeState(stateObj);
+          if (summary.listsCount === 0 && summary.videosCount === 0 && (!stateObj?.trash || stateObj.trash.length === 0)) {
+            return;
+          }
+          const snapshots = this.loadSnapshots();
+          snapshots.unshift({
+            savedAt: Date.now(),
+            reason,
+            listsCount: summary.listsCount,
+            videosCount: summary.videosCount,
+            state: JSON.parse(this.serializeCleanState(stateObj))
+          });
+          localStorage.setItem(this.snapshotKey, JSON.stringify(snapshots.slice(0, 3)));
+          this.updateSnapshotUI();
+        } catch (e) {
+          console.warn("Failed to save pre-sync snapshot:", e);
+        }
+      }
+
+      async restoreLatestSnapshot() {
+        const snapshots = this.loadSnapshots();
+        if (snapshots.length === 0) return false;
+        const latest = snapshots[0];
+        if (!confirm(t("confirmRestoreSnapshot", { lists: latest.listsCount, videos: latest.videosCount }))) {
+          return false;
+        }
+        appState = repo.normalizeState(latest.state);
+        await repo.saveState(appState, { skipSync: true });
+        applyCardSize(appState.settings?.cardMinWidth || 260);
+        applyThemeColors(appState.settings?.activeColors || BUILT_IN_THEMES[0].colors);
+        renderAll();
+        showToast(t("toastSnapshotRestored"));
+        return true;
+      }
+
+      updateSnapshotUI() {
+        const bar = document.getElementById("pre-sync-snapshot-bar");
+        const info = document.getElementById("pre-sync-snapshot-info");
+        const btn = document.getElementById("btn-restore-pre-sync");
+        if (!bar || !info || !btn) return;
+
+        const snapshots = this.loadSnapshots();
+        if (snapshots.length === 0) {
+          bar.style.display = "none";
+          return;
+        }
+        const latest = snapshots[0];
+        const formattedTime = Utils.formatDate(latest.savedAt, appState?.settings?.language || "ja");
+        info.textContent = t("snapshotBackupLabel", {
+          time: formattedTime,
+          lists: latest.listsCount,
+          videos: latest.videosCount
+        });
+        btn.textContent = t("restoreSnapshotBtn");
+        bar.style.display = "flex";
       }
 
       setStatus(status, errorMsg = "") {
@@ -2619,6 +2844,8 @@
             : "-";
           lastEl.textContent = t("gistLastSyncedLabel", { time: formatted });
         }
+
+        this.updateSnapshotUI();
       }
 
       buildHeaders() {
@@ -2640,7 +2867,6 @@
       }
 
       serializeCleanState(state) {
-        // 認証情報は絶対にGistに含めない
         const cleanCopy = {
           version: state.version || 3,
           updatedAt: state.updatedAt || Date.now(),
@@ -2651,8 +2877,34 @@
         return JSON.stringify(cleanCopy, null, 2);
       }
 
+      buildSyncComparisonConfirm(direction, remoteState) {
+        const localSum = this.summarizeState(appState);
+        const remoteSum = this.summarizeState(remoteState);
+        let msg = t("confirmSyncPreviewHeader", {
+          localLists: localSum.listsCount,
+          localVideos: localSum.videosCount,
+          localTime: localSum.updatedStr,
+          remoteLists: remoteSum.listsCount,
+          remoteVideos: remoteSum.videosCount,
+          remoteTime: remoteSum.updatedStr
+        });
+
+        if (direction === "push") {
+          if (localSum.listsCount < remoteSum.listsCount || localSum.videosCount < remoteSum.videosCount) {
+            msg += t("confirmSyncWarningShrink");
+          }
+          msg += t("confirmSyncProceedPush");
+        } else {
+          if (remoteSum.listsCount < localSum.listsCount || remoteSum.videosCount < localSum.videosCount) {
+            msg += t("confirmSyncWarningShrink");
+          }
+          msg += t("confirmSyncProceedPull");
+        }
+        return msg;
+      }
+
       async createNewGist(tokenFromInput) {
-        const token = (tokenFromInput || this.config.token || "").trim();
+        const token = this.sanitizeToken(tokenFromInput || this.config.token);
         if (!token) {
           showToast(t("errGistMissingToken"));
           return false;
@@ -2735,7 +2987,7 @@
         return repo.normalizeState(parsed);
       }
 
-      async pushToGist({ silent = false } = {}) {
+      async pushToGist({ silent = false, requirePreviewConfirm = false } = {}) {
         if (!this.isConfigured()) {
           if (!silent) showToast(t("errGistMissingId"));
           return false;
@@ -2745,6 +2997,15 @@
         this.setStatus("syncing");
 
         try {
+          if (requirePreviewConfirm) {
+            const remoteState = await this.fetchRemoteState();
+            const confirmMsg = this.buildSyncComparisonConfirm("push", remoteState);
+            if (!confirm(confirmMsg)) {
+              this.setStatus("idle");
+              return false;
+            }
+          }
+
           const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(this.config.gistId)}`, {
             method: "PATCH",
             headers: this.buildHeaders(),
@@ -2775,7 +3036,7 @@
         }
       }
 
-      async pullFromGist({ silent = false, force = false } = {}) {
+      async pullFromGist({ silent = false, force = false, requirePreviewConfirm = false } = {}) {
         if (!this.isConfigured()) {
           if (!silent) showToast(t("errGistMissingId"));
           return false;
@@ -2787,15 +3048,23 @@
         try {
           const remoteState = await this.fetchRemoteState();
           if (!remoteState) {
-            // リモートが空ならローカルを送信
             this.isBusy = false;
             return await this.pushToGist({ silent });
+          }
+
+          if (requirePreviewConfirm) {
+            const confirmMsg = this.buildSyncComparisonConfirm("pull", remoteState);
+            if (!confirm(confirmMsg)) {
+              this.setStatus("idle");
+              return false;
+            }
           }
 
           const localUpdated = appState.updatedAt || 0;
           const remoteUpdated = remoteState.updatedAt || 0;
 
           if (force || remoteUpdated > localUpdated) {
+            this.savePreSyncSnapshot(appState, "before-pull");
             appState = remoteState;
             await repo.saveState(appState, { skipSync: true, preserveTimestamp: true });
             applyCardSize(appState.settings?.cardMinWidth || 260);
@@ -2835,8 +3104,22 @@
           const localUpdated = appState.updatedAt || 0;
           const remoteUpdated = remoteState?.updatedAt || 0;
 
+          const isLocalEmpty = (appState.lists.length === 0 && appState.trash.length === 0);
+          const isRemoteNonEmpty = Boolean(remoteState && (remoteState.lists.length > 0 || remoteState.trash.length > 0));
+
+          if (isLocalEmpty && isRemoteNonEmpty) {
+            appState = remoteState;
+            await repo.saveState(appState, { skipSync: true, preserveTimestamp: true });
+            applyCardSize(appState.settings?.cardMinWidth || 260);
+            applyThemeColors(appState.settings?.activeColors || BUILT_IN_THEMES[0].colors);
+            renderAll();
+            this.saveConfig({ lastSyncedAt: Date.now() });
+            this.setStatus("synced");
+            if (!silent) showToast(t("toastSafeSkippedEmptyPush"));
+            return true;
+          }
+
           if (!remoteState || localUpdated > remoteUpdated) {
-            // ローカルの方が新しい -> クラウドへプッシュ
             const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(this.config.gistId)}`, {
               method: "PATCH",
               headers: this.buildHeaders(),
@@ -2856,7 +3139,7 @@
             if (!silent) showToast(t("toastGistPushed"));
             return true;
           } else if (remoteUpdated > localUpdated) {
-            // クラウドの方が新しい -> ローカルへ反映
+            this.savePreSyncSnapshot(appState, "before-smart-pull");
             appState = remoteState;
             await repo.saveState(appState, { skipSync: true, preserveTimestamp: true });
             applyCardSize(appState.settings?.cardMinWidth || 260);
@@ -2867,7 +3150,6 @@
             if (!silent) showToast(t("toastGistPulled"));
             return true;
           } else {
-            // 完全一致
             this.saveConfig({ lastSyncedAt: Date.now() });
             this.setStatus("synced");
             if (!silent) showToast(t("toastGistUpToDate"));
@@ -2890,7 +3172,7 @@
         }
         this.pushDebounceTimer = setTimeout(() => {
           this.pushDebounceTimer = null;
-          this.pushToGist({ silent: true });
+          this.pushToGist({ silent: true, requirePreviewConfirm: false });
         }, 1600);
       }
     }
@@ -2901,6 +3183,83 @@
      * ============================================================================
      */
     const Utils = {
+      sha256Fallback(ascii) {
+        const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = "";
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        const hash = [];
+        const k = [];
+        let primeCounter = 0;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += "\x80";
+        while ((ascii.length % 64) - 56) ascii += "\x00";
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        for (let j = 0; j < words.length; ) {
+          const w = words.slice(j, (j += 16));
+          const oldHash = hash.slice(0);
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 =
+              hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ (~e & hash[6])) +
+              k[i] +
+              (w[i] =
+                i < 16
+                  ? w[i]
+                  : (w[i - 16] +
+                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                      w[i - 7] +
+                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                    0);
+            const temp2 =
+              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash.unshift((temp1 + temp2) | 0);
+            hash[4] = (hash[4] + temp1) | 0;
+            hash.pop();
+          }
+          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += (b < 16 ? "0" : "") + b.toString(16);
+          }
+        }
+        return result;
+      },
+
+      async hashListPassword(listId, password) {
+        const salted = `${listId}:${password}`;
+        try {
+          if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+            const msgUint8 = new TextEncoder().encode(salted);
+            const hashBuffer = await window.crypto.subtle.digest("SHA-256", msgUint8);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch {}
+        const utf8Bytes = unescape(encodeURIComponent(salted));
+        return this.sha256Fallback(utf8Bytes);
+      },
+
       generateId(prefix = "id") {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       },
@@ -3087,6 +3446,11 @@
 
     let editingListMetaMode = "edit";
     let tempListIcon = "";
+    const unlockedListIds = new Set();
+
+    function isListLocked(list) {
+      return Boolean(list && list.passwordHash && !unlockedListIds.has(list.id));
+    }
 
     // YouTube Player State & Floating Window Bounds
     let ytPlayer = null;
@@ -3335,7 +3699,14 @@
       document.getElementById("label-gist-id").textContent = t("gistIdLabel");
       document.getElementById("gist-id-input").placeholder = t("gistIdPlaceholder");
       document.getElementById("btn-copy-gist-id").textContent = t("copyBtn");
+      document.getElementById("btn-lock-list-now").textContent = t("lockListNowBtn");
+      document.getElementById("label-list-lock-title").textContent = t("listLockTitle");
+      document.getElementById("label-list-lock-desc").textContent = t("listLockDesc");
+      document.getElementById("list-lock-password-input").placeholder = t("listLockPasswordPlaceholder");
+      document.getElementById("btn-set-list-lock").textContent = t("setListLockBtn");
+      document.getElementById("btn-remove-list-lock").textContent = t("removeListLockBtn");
       document.getElementById("btn-gist-create").textContent = t("gistCreateBtn");
+      document.getElementById("btn-gist-connect-pull").textContent = t("gistConnectPullBtn");
       document.getElementById("btn-gist-sync-now").textContent = t("gistSyncNowBtn");
       document.getElementById("btn-gist-push").textContent = t("gistPushBtn");
       document.getElementById("btn-gist-pull").textContent = t("gistPullBtn");
@@ -3535,10 +3906,16 @@
           item.draggable = true;
           item.dataset.listId = list.id;
           item.title = list.name;
+          const lockedFlag = isListLocked(list);
+          const lockBadgeHtml = list.passwordHash
+            ? `<span class="list-lock-badge">${lockedFlag ? "🔒" : "🔓"}</span>`
+            : "";
+
           item.innerHTML = `
             <div class="list-item-left">
               ${renderIconHtml(list.icon)}
               <span class="list-item-name">${Utils.escapeHtml(list.name)}</span>
+              ${lockBadgeHtml}
             </div>
             <div class="list-item-right">
               <span class="count">${list.videos.length}</span>
@@ -3556,6 +3933,10 @@
             quickMemoVideoId = null;
             await repo.saveState(appState, { skipSync: true });
             renderAll();
+            if (isListLocked(list)) {
+              showToast(t("errUnlockBeforeAction"));
+              return;
+            }
             openListMetaModal("edit");
           });
 
@@ -3689,7 +4070,54 @@
       }
 
       headerListControls.style.display = "flex";
-      activeListBadge.innerHTML = `${renderIconHtml(activeList.icon)}<span class="pill-text" title="${Utils.escapeHtml(activeList.name)}">${Utils.escapeHtml(activeList.name)}</span>`;
+      const unlockedActionsEl = document.getElementById("header-unlocked-actions");
+      const lockNowBtn = document.getElementById("btn-lock-list-now");
+      const activeLocked = isListLocked(activeList);
+
+      activeListBadge.innerHTML = `${activeLocked ? "<span>🔒</span>" : renderIconHtml(activeList.icon)}<span class="pill-text" title="${Utils.escapeHtml(activeList.name)}">${Utils.escapeHtml(activeList.name)}</span>`;
+
+      if (activeLocked) {
+        if (unlockedActionsEl) unlockedActionsEl.style.display = "none";
+        grid.innerHTML = `
+          <div class="lock-screen-card">
+            <div class="lock-screen-icon">🔒</div>
+            <div style="font-size:1.02rem; font-weight:700;">${Utils.escapeHtml(t("lockScreenTitle"))}</div>
+            <p style="font-size:0.82rem; color:var(--text-secondary);">${Utils.escapeHtml(t("lockScreenDesc", { name: activeList.name }))}</p>
+            <form class="lock-unlock-form" id="list-unlock-form">
+              <input type="password" id="list-unlock-input" placeholder="${Utils.escapeHtml(t("lockScreenPlaceholder"))}" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly');" required />
+              <button type="submit" class="btn-primary">${Utils.escapeHtml(t("unlockBtn"))}</button>
+            </form>
+          </div>
+        `;
+        const unlockInput = document.getElementById("list-unlock-input");
+        setTimeout(() => {
+          if (unlockInput) {
+            unlockInput.removeAttribute("readonly");
+            unlockInput.focus();
+          }
+        }, 20);
+        document.getElementById("list-unlock-form").addEventListener("submit", async e => {
+          e.preventDefault();
+          const entered = unlockInput.value;
+          if (!entered) return;
+          const hashed = await Utils.hashListPassword(activeList.id, entered);
+          if (hashed === activeList.passwordHash) {
+            unlockedListIds.add(activeList.id);
+            renderAll();
+            showToast(t("toastListUnlocked"));
+          } else {
+            unlockInput.value = "";
+            unlockInput.focus();
+            showToast(t("errWrongPassword"));
+          }
+        });
+        return;
+      }
+
+      if (unlockedActionsEl) unlockedActionsEl.style.display = "flex";
+      if (lockNowBtn) {
+        lockNowBtn.style.display = activeList.passwordHash ? "inline-flex" : "none";
+      }
 
       if (activeList.videos.length === 0) {
         grid.innerHTML = `
@@ -3916,7 +4344,17 @@
       grid.appendChild(wrapper);
     }
 
-    function openTrashInspectModal(trashList) {
+    async function openTrashInspectModal(trashList) {
+      if (isListLocked(trashList)) {
+        const pw = prompt(t("lockScreenDesc", { name: trashList.name }));
+        if (pw === null) return;
+        const hashed = await Utils.hashListPassword(trashList.id, pw);
+        if (hashed !== trashList.passwordHash) {
+          showToast(t("errWrongPassword"));
+          return;
+        }
+        unlockedListIds.add(trashList.id);
+      }
       const modal = document.getElementById("trash-inspect-modal");
       document.getElementById("trash-inspect-title").textContent = `${trashList.name} (${trashList.videos?.length || 0})`;
       const body = document.getElementById("trash-inspect-body");
@@ -3954,14 +4392,20 @@
       renderMainArea();
     }
 
-    async function createNewList(name, icon) {
+    async function createNewList(name, icon, initialPassword = "") {
+      const id = Utils.generateId("list");
+      const passwordHash = initialPassword ? await Utils.hashListPassword(id, initialPassword) : "";
       const newList = {
-        id: Utils.generateId("list"),
+        id,
         name: name.trim(),
         icon: icon !== undefined ? icon : Utils.suggestIconFromName(name),
+        passwordHash,
         videos: [],
         deletedVideos: []
       };
+      if (passwordHash) {
+        unlockedListIds.add(id);
+      }
       appState.lists.push(newList);
       appState.settings.activeView = "list";
       appState.settings.activeListId = newList.id;
@@ -3986,6 +4430,30 @@
       }
     }
 
+    function refreshListLockModalUI(listObj) {
+      const statusBadge = document.getElementById("list-lock-status-badge");
+      const pwInput = document.getElementById("list-lock-password-input");
+      const visBtn = document.getElementById("btn-toggle-list-pw-vis");
+      const setBtn = document.getElementById("btn-set-list-lock");
+      const removeBtn = document.getElementById("btn-remove-list-lock");
+
+      pwInput.value = "";
+      pwInput.type = "password";
+      visBtn.textContent = t("showBtn");
+
+      if (listObj && listObj.passwordHash) {
+        statusBadge.textContent = t("listLockStatusLocked");
+        statusBadge.style.color = "var(--accent)";
+        setBtn.style.display = "inline-flex";
+        removeBtn.style.display = "inline-flex";
+      } else {
+        statusBadge.textContent = t("listLockStatusUnlocked");
+        statusBadge.style.color = "var(--text-secondary)";
+        setBtn.style.display = editingListMetaMode === "edit" ? "inline-flex" : "none";
+        removeBtn.style.display = "none";
+      }
+    }
+
     function openListMetaModal(mode) {
       editingListMetaMode = mode;
       const modal = document.getElementById("list-meta-modal");
@@ -4005,15 +4473,21 @@
         emojiInput.value = "📁";
         document.getElementById("auto-icon-suggestion").textContent = "📁";
         deleteZone.style.display = "none";
+        refreshListLockModalUI(null);
       } else {
         const activeList = getActiveList();
         if (!activeList) return;
+        if (isListLocked(activeList)) {
+          showToast(t("errUnlockBeforeAction"));
+          return;
+        }
         document.getElementById("list-meta-modal-title").textContent = t("listModalEditTitle");
         nameInput.value = activeList.name;
         tempListIcon = activeList.icon || "";
         emojiInput.value = tempListIcon.startsWith("data:image/") ? "" : tempListIcon;
         document.getElementById("auto-icon-suggestion").textContent = Utils.suggestIconFromName(activeList.name);
         deleteZone.style.display = "flex";
+        refreshListLockModalUI(activeList);
       }
 
       updateIconPreviewUI();
@@ -4761,19 +5235,71 @@
         showToast(t("toastMovedToTrash", { name: activeList.name }));
       });
 
+      // リスト再ロックボタン（ヘッダー）
+      document.getElementById("btn-lock-list-now").addEventListener("click", () => {
+        const activeList = getActiveList();
+        if (!activeList || !activeList.passwordHash) return;
+        unlockedListIds.delete(activeList.id);
+        editingVideoId = null;
+        quickMemoVideoId = null;
+        renderAll();
+        showToast(t("toastListLocked"));
+      });
+
+      // リスト設定モーダル内：パスワード表示切替・設定・解除
+      document.getElementById("btn-toggle-list-pw-vis").addEventListener("click", () => {
+        const pwInput = document.getElementById("list-lock-password-input");
+        pwInput.removeAttribute("readonly");
+        const isPass = pwInput.type === "password";
+        pwInput.type = isPass ? "text" : "password";
+        document.getElementById("btn-toggle-list-pw-vis").textContent = isPass ? t("hideBtn") : t("showBtn");
+      });
+
+      document.getElementById("btn-set-list-lock").addEventListener("click", async () => {
+        const activeList = getActiveList();
+        if (!activeList) return;
+        const pw = document.getElementById("list-lock-password-input").value;
+        if (!pw) {
+          showToast(t("errEmptyPassword"));
+          return;
+        }
+        activeList.passwordHash = await Utils.hashListPassword(activeList.id, pw);
+        unlockedListIds.add(activeList.id);
+        await repo.saveState(appState);
+        refreshListLockModalUI(activeList);
+        renderAll();
+        showToast(t("toastListLockSet"));
+      });
+
+      document.getElementById("btn-remove-list-lock").addEventListener("click", async () => {
+        const activeList = getActiveList();
+        if (!activeList) return;
+        activeList.passwordHash = "";
+        unlockedListIds.delete(activeList.id);
+        await repo.saveState(appState);
+        refreshListLockModalUI(activeList);
+        renderAll();
+        showToast(t("toastListLockRemoved"));
+      });
+
       document.getElementById("btn-save-list-meta").addEventListener("click", async () => {
         const name = document.getElementById("list-name-input").value.trim();
         if (!name) {
           showToast(t("errEmptyName"));
           return;
         }
+        const pendingPw = document.getElementById("list-lock-password-input").value;
         if (editingListMetaMode === "create") {
-          await createNewList(name, tempListIcon);
+          await createNewList(name, tempListIcon, pendingPw);
         } else {
           const activeList = getActiveList();
           if (activeList) {
             activeList.name = name;
             activeList.icon = tempListIcon;
+            if (pendingPw) {
+              activeList.passwordHash = await Utils.hashListPassword(activeList.id, pendingPw);
+              unlockedListIds.add(activeList.id);
+            }
             await repo.saveState(appState);
             renderAll();
             showToast(t("toastListSaved"));
@@ -4851,11 +5377,32 @@
         }
       });
 
+      document.getElementById("btn-gist-connect-pull").addEventListener("click", async () => {
+        gistSyncManager.saveConfig({
+          token: gistTokenInput.value,
+          gistId: gistIdInput.value
+        });
+        gistTokenInput.value = gistSyncManager.config.token;
+        gistIdInput.value = gistSyncManager.config.gistId;
+        if (!gistSyncManager.config.token) {
+          showToast(t("errGistMissingToken"));
+          return;
+        }
+        if (!gistSyncManager.config.gistId) {
+          showToast(t("errGistMissingId"));
+          return;
+        }
+        await gistSyncManager.pullFromGist({ silent: false, force: true, requirePreviewConfirm: true });
+        document.getElementById("backup-textarea").value = JSON.stringify(appState, null, 2);
+      });
+
       document.getElementById("btn-gist-sync-now").addEventListener("click", async () => {
         gistSyncManager.saveConfig({
           token: gistTokenInput.value,
           gistId: gistIdInput.value
         });
+        gistTokenInput.value = gistSyncManager.config.token;
+        gistIdInput.value = gistSyncManager.config.gistId;
         if (!gistSyncManager.config.token) {
           showToast(t("errGistMissingToken"));
           return;
@@ -4873,6 +5420,8 @@
           token: gistTokenInput.value,
           gistId: gistIdInput.value
         });
+        gistTokenInput.value = gistSyncManager.config.token;
+        gistIdInput.value = gistSyncManager.config.gistId;
         if (!gistSyncManager.config.token) {
           showToast(t("errGistMissingToken"));
           return;
@@ -4881,7 +5430,7 @@
           showToast(t("errGistMissingId"));
           return;
         }
-        await gistSyncManager.pushToGist({ silent: false });
+        await gistSyncManager.pushToGist({ silent: false, requirePreviewConfirm: true });
       });
 
       document.getElementById("btn-gist-pull").addEventListener("click", async () => {
@@ -4889,6 +5438,8 @@
           token: gistTokenInput.value,
           gistId: gistIdInput.value
         });
+        gistTokenInput.value = gistSyncManager.config.token;
+        gistIdInput.value = gistSyncManager.config.gistId;
         if (!gistSyncManager.config.token) {
           showToast(t("errGistMissingToken"));
           return;
@@ -4897,9 +5448,15 @@
           showToast(t("errGistMissingId"));
           return;
         }
-        if (!confirm(t("confirmGistPullOverwrite"))) return;
-        await gistSyncManager.pullFromGist({ silent: false, force: true });
+        await gistSyncManager.pullFromGist({ silent: false, force: true, requirePreviewConfirm: true });
         document.getElementById("backup-textarea").value = JSON.stringify(appState, null, 2);
+      });
+
+      document.getElementById("btn-restore-pre-sync").addEventListener("click", async () => {
+        const restored = await gistSyncManager.restoreLatestSnapshot();
+        if (restored) {
+          document.getElementById("backup-textarea").value = JSON.stringify(appState, null, 2);
+        }
       });
 
       document.getElementById("btn-gist-disconnect").addEventListener("click", () => {
@@ -4973,6 +5530,10 @@
       document.getElementById("btn-export-current").addEventListener("click", () => {
         const activeList = getActiveList();
         if (!activeList) return;
+        if (isListLocked(activeList)) {
+          showToast(t("errUnlockBeforeAction"));
+          return;
+        }
         backupTextarea.value = JSON.stringify({ type: "single_list", list: activeList }, null, 2);
       });
 
@@ -5070,6 +5631,7 @@
             throw new Error("Invalid format");
           }
           if (!confirm(t("confirmOverwriteAll"))) return;
+          gistSyncManager.savePreSyncSnapshot(appState, "before-json-overwrite");
           appState = repo.normalizeState(parsed);
           await repo.saveState(appState);
           applyCardSize(appState.settings?.cardMinWidth || 260);
